@@ -1,3 +1,4 @@
+
 import os
 import time
 
@@ -12,7 +13,6 @@ CORS(app, origins="*", supports_credentials=True)
 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
 
 
 db_pool = pooling.MySQLConnectionPool(
@@ -35,8 +35,6 @@ db_pool = pooling.MySQLConnectionPool(
 
 def get_db():
     return db_pool.get_connection()
-
-
 
 
 @app.route("/health/db")
@@ -76,6 +74,7 @@ def get_collections():
         row[0] for row in collections
     ])
 
+
 @app.route("/categories")
 def get_categories():
 
@@ -107,6 +106,7 @@ def home():
         "index.html"
     )
 
+
 @app.route("/collections/<collection>")
 def collection_page(collection):
 
@@ -124,6 +124,7 @@ def category_page(category):
         "index.html"
     )
 
+
 @app.route("/<website_name>")
 def product_page(website_name):
 
@@ -140,8 +141,6 @@ def product_page(website_name):
     )
 
 
-
-
 @app.route("/files_webp/<path:filename>")
 def files_webp(filename):
 
@@ -149,8 +148,6 @@ def files_webp(filename):
         os.path.join(BASE_DIR, "files_webp"),
         filename
     )
-
-
 
 
 def get_products(query, params=()):
@@ -168,7 +165,6 @@ def get_products(query, params=()):
 
         cursor.close()
         connect.close()
-
 
 
 PRODUCT_QUERY = """
@@ -207,13 +203,14 @@ def show_products():
     start = time.time()
 
     products = get_products(
-        PRODUCT_QUERY
+        PRODUCT_QUERY + """
+            ORDER BY products.id DESC
+        """
     )
 
     print("TOTAL:", time.time() - start)
 
     return jsonify(products)
-
 
 
 @app.route("/products/collection/<collection>")
@@ -223,6 +220,7 @@ def show_products_by_collection(collection):
 
     query = PRODUCT_QUERY + """
         WHERE products.category = %s
+        ORDER BY products.id DESC
     """
 
     products = get_products(
@@ -233,7 +231,6 @@ def show_products_by_collection(collection):
     return jsonify(products)
 
 
-
 @app.route("/products/category/<category>")
 def show_products_by_category(category):
 
@@ -241,6 +238,7 @@ def show_products_by_category(category):
 
     query = PRODUCT_QUERY + """
         WHERE products.type = %s
+        ORDER BY products.id DESC
     """
 
     products = get_products(
@@ -251,12 +249,12 @@ def show_products_by_category(category):
     return jsonify(products)
 
 
-
 @app.route("/products/<website_name>")
 def get_product(website_name):
 
     query = PRODUCT_QUERY + """
         WHERE products.website_name = %s
+        ORDER BY products.id DESC
     """
 
     products = get_products(
@@ -271,7 +269,6 @@ def get_product(website_name):
         }), 404
 
     return jsonify(products)
-
 
 
 if __name__ == "__main__":
